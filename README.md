@@ -32,7 +32,10 @@ To deploy:
 1. In GitHub, open **Settings → Pages**.
 2. Set **Build and deployment** source to **GitHub Actions**.
 3. Push to `main` (or run the workflow manually).
+4. Open a PR targeting `main` to trigger a Pages preview deployment for review.
 
-The app will be published to:
+Production URL:
 
 `https://<owner>.github.io/ivory-fang/`
+
+PR previews are exposed through the workflow run `deploy` job output URL.
