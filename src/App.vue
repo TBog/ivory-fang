@@ -25,6 +25,20 @@ const TOOTH_GAP_Y = 22
 const BOARD_PADDING = 12
 const SVG_WIDTH = BOARD_PADDING * 2 + 16 * TOOTH_WIDTH + 15 * TOOTH_GAP_X
 const SVG_HEIGHT = BOARD_PADDING * 2 + 2 * TOOTH_HEIGHT + TOOTH_GAP_Y
+const SVG_STYLE_PROPERTIES = [
+  'fill',
+  'fill-opacity',
+  'stroke',
+  'stroke-opacity',
+  'stroke-width',
+  'stroke-dasharray',
+  'opacity',
+  'font-size',
+  'font-family',
+  'font-weight',
+  'text-anchor',
+  'dominant-baseline',
+]
 
 type DragMode = 'replace' | 'add' | 'toggle'
 
@@ -310,6 +324,28 @@ const getCurrency = (amount: number): string =>
     maximumFractionDigits: 0,
   }).format(amount)
 
+const cloneSvgForPdf = (svg: SVGSVGElement): SVGSVGElement => {
+  const clone = svg.cloneNode(true) as SVGSVGElement
+  const sourceNodes = [svg, ...Array.from(svg.querySelectorAll('*'))]
+  const cloneNodes = [clone, ...Array.from(clone.querySelectorAll('*'))]
+  const nodeCount = Math.min(sourceNodes.length, cloneNodes.length)
+
+  for (let index = 0; index < nodeCount; index += 1) {
+    const sourceNode = sourceNodes[index]
+    const cloneNode = cloneNodes[index]
+    const computedStyle = window.getComputedStyle(sourceNode)
+
+    for (const property of SVG_STYLE_PROPERTIES) {
+      const value = computedStyle.getPropertyValue(property)
+      if (value) {
+        ;(cloneNode as SVGElement).style.setProperty(property, value)
+      }
+    }
+  }
+
+  return clone
+}
+
 const exportPdf = async (): Promise<void> => {
   const doc = new jsPDF({ unit: 'pt', format: 'a4' })
 
@@ -317,18 +353,20 @@ const exportPdf = async (): Promise<void> => {
   doc.text('Interactive Treatment Plan', 40, 40)
   doc.setFontSize(10)
   doc.text(`Material tier: ${MATERIAL_LABELS[selectedMaterialId.value]}`, 40, 58)
+  doc.textWithLink('Open live planner', 40, 74, { url: window.location.href })
 
   const svg = svgRef.value
   if (svg) {
-    await doc.svg(svg, {
+    const styledClone = cloneSvgForPdf(svg)
+    await doc.svg(styledClone, {
       x: 40,
-      y: 72,
+      y: 88,
       width: 515,
       height: 245,
     })
   }
 
-  let y = 340
+  let y = 356
   doc.setFontSize(12)
   doc.text('Itemized procedures', 40, y)
   y += 20
@@ -338,18 +376,41 @@ const exportPdf = async (): Promise<void> => {
     doc.text('No planned procedures yet.', 40, y)
   } else {
     doc.setFontSize(10)
+    doc.text('Procedure', 40, y)
+    doc.text('Qty', 220, y)
+    doc.text('Unit', 280, y)
+    doc.text('Line Total', 360, y)
+    y += 14
+
     for (const line of pricedPlan.value) {
-      doc.text(
-        `${PROCEDURE_LABELS[line.procedureId]} · ${line.count} surfaces · ${getCurrency(line.totalPrice)}`,
-        40,
-        y,
-      )
+      doc.text(PROCEDURE_LABELS[line.procedureId], 40, y)
+      doc.text(String(line.count), 220, y)
+      doc.text(getCurrency(line.unitPrice), 280, y)
+      doc.text(getCurrency(line.totalPrice), 360, y)
       y += 16
     }
   }
 
+  y = Math.max(y + 10, 432)
   doc.setFontSize(12)
-  doc.text(`Estimated total: ${getCurrency(totalPrice.value)}`, 40, Math.max(y + 20, 400))
+  doc.text('Material scenarios', 40, y)
+  y += 18
+  doc.setFontSize(10)
+  for (const [materialId, materialLabel] of Object.entries(MATERIAL_LABELS) as [
+    MaterialId,
+    string,
+  ][]) {
+    const scenarioTotal = calculateTotal(planSummary.value, materialId)
+    const selectedTag = materialId === selectedMaterialId.value ? ' (selected)' : ''
+    doc.text(`${materialLabel}${selectedTag}: ${getCurrency(scenarioTotal)}`, 40, y)
+    y += 14
+  }
+
+  y += 8
+  doc.setFontSize(12)
+  doc.text(`Estimated total: ${getCurrency(totalPrice.value)}`, 40, y)
+  doc.setFontSize(9)
+  doc.text('Assumption: totals are based on planned surfaces and do not include taxes or discounts.', 40, y + 14)
   doc.save('treatment-plan.pdf')
 }
 

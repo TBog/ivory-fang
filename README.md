@@ -8,7 +8,12 @@ Interactive Treatment Planner + SVG Odontogram frontend MVP built with Vue 3.
 - Multi-selection via drag-box, Shift+Click, Ctrl/Cmd+Click
 - Decoupled pricing matrix with material tier comparison (Good/Better/Best)
 - Local persistence using browser `localStorage`
-- One-click PDF export using `jsPDF` (odontogram snapshot + itemized procedures)
+- One-click PDF export using `jsPDF` with inline-styled SVG rendering, interactive link back to the live planner, and detailed line-by-line/material-tier cost analysis
+
+## PDF assumptions
+
+- The exported PDF includes interactive URL links (for reopening the live planner) but does not embed the full in-browser drag/click odontogram behavior inside the PDF file.
+- Cost estimates are based on planned surfaces and selected material pricing; taxes, discounts, and insurance adjustments are not included.
 
 ## Development
 
