@@ -1,0 +1,174 @@
+:root {
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  line-height: 1.4;
+  color: #1f2937;
+  background: #f8fafc;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  margin: 0 auto;
+  max-width: 1280px;
+  padding: 1.5rem;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+header p {
+  margin: 0.4rem 0 1.4rem;
+  color: #475569;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 1rem;
+}
+
+.panel {
+  background: #ffffff;
+  border: 1px solid #dbe4ee;
+  border-radius: 12px;
+  padding: 1rem;
+  box-shadow: 0 6px 20px rgb(15 23 42 / 5%);
+}
+
+.panel h2 {
+  margin-top: 0;
+  font-size: 1.05rem;
+}
+
+.odontogram {
+  width: 100%;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #f8fafc;
+  cursor: crosshair;
+}
+
+.chart-bg {
+  fill: #f8fafc;
+}
+
+.tooth-outline {
+  fill: #fff;
+  stroke: #94a3b8;
+  stroke-width: 1;
+  rx: 4;
+}
+
+.tooth-outline.active {
+  stroke: #1d4ed8;
+  stroke-width: 2;
+}
+
+.surface {
+  stroke: #475569;
+  stroke-width: 0.8;
+  cursor: pointer;
+}
+
+.surface.healthy {
+  fill: #e2e8f0;
+}
+
+.surface.planned-treatment {
+  fill: #22c55e;
+}
+
+.surface.selected {
+  stroke: #f97316;
+  stroke-width: 2;
+}
+
+.surface-label {
+  font-size: 7px;
+  fill: #0f172a;
+  pointer-events: none;
+}
+
+.tooth-number {
+  font-size: 9px;
+  fill: #334155;
+}
+
+.selection-rect {
+  fill: rgb(59 130 246 / 15%);
+  stroke: #2563eb;
+  stroke-dasharray: 4;
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+}
+
+select,
+button {
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 0.5rem 0.6rem;
+  font: inherit;
+}
+
+button {
+  background: #f8fafc;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #eff6ff;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.meta {
+  margin: 0;
+  color: #475569;
+  font-size: 0.9rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+th,
+td {
+  border-bottom: 1px solid #e2e8f0;
+  text-align: left;
+  padding: 0.42rem;
+}
+
+tfoot td {
+  font-weight: 700;
+}
+
+@media (max-width: 1100px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
